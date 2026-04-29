@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9 Number Puzzle with Hints - Quiz World</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #FFD700, #FFA500, #FF6B6B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .subtitle {
+            font-size: 1.4em;
+            opacity: 0.95;
+            margin-bottom: 25px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 25px 0;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 20px;
+            border-radius: 25px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .hint-section {
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .hint-btn {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .hint-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .puzzle-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 35px auto;
+            width: 360px;
+            height: 360px;
+            max-width: 85vw;
+            max-height: 85vw;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 25px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tile {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2));
+            border: 5px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            backdrop-filter: blur(20px);
+            user-select: none;
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.25),
+                inset 0 2px 5px rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tile.hint {
+            border-color: #FFD700 !important;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+            animation: hintPulse 1s infinite;
+        }
+
+        @keyframes hintPulse {
+            0%, 100% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.8); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 1); }
+        }
+
+        .tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.6s;
+        }
+
+        .tile:hover:not(.empty)::before {
+            left: 100%;
+        }
+
+        .tile:hover:not(.empty) {
+            transform: translateY(-12px) scale(1.08);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.4),
+                inset 0 2px 5px rgba(255, 255, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .tile.moving {
+            transform: scale(0.85) rotate(5deg) !important;
+            border-color: #FFD700;
+        }
+
+        .tile.empty {
+            background: rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+            cursor: default;
+            box-shadow: inset 0 8px 25px rgba(0, 0, 0, 0.4);
+            transform: none !important;
+        }
+
+        .tile.correct {
+            background: linear-gradient(145deg, #4ECDC4, #44A08D);
+            border-color: #4ECDC4;
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.6);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 1.15em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .new-game-btn {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            padding: 20px 45px;
+            font-size: 1.25em;
+        }
+
+        .message {
+            font-size: 1.5em;
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 25px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            backdrop-filter: blur(15px);
+            border: 3px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .win-message {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D, #26DE81);
+            animation: celebrate 1s ease-in-out infinite alternate;
+            box-shadow: 0 0 50px rgba(78, 205, 196, 0.8);
+            border-color: #4ECDC4;
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(1) rotate(-3deg); }
+            100% { transform: scale(1.12) rotate(3deg); }
+        }
+
+        .progress {
+            width: 100%;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            margin: 25px 0;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #FF6B6B, #FFD700);
+            width: 0%;
+            transition: width 0.6s ease;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.6);
+        }
+
+        @media (max-width: 480px) {
+            .game-container { padding: 30px 20px; }
+            h1 { font-size: 2.3em; }
+            .puzzle-board { width: 300px; height: 300px; gap: 12px; padding: 15px; }
+            .tile { font-size: 3.2em; }
+            .controls, .stats { flex-direction: column; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🧩  Number Puzzle</h1>
+        <div class="subtitle"> You will Become Brilient</div>
+        
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">Moves: <span id="moves">0</span></div>
+            <div class="stat">Time: <span id="time">00:00</span></div>
+            <div class="stat">Best: <span id="bestScore">∞</span></div>
+        </div>
+        
+        <div class="hint-section">
+            <div style="font-size: 1.2em; margin-bottom: 15px; font-weight: bold;">
+                💡 HINTS (3 available)
+            </div>
+            <button class="hint-btn" id="hint1Btn">🎯 Show Next Move</button>
+            <button class="hint-btn" id="hint2Btn">⭐ Mark Correct Tiles</button>
+            <button class="hint-btn" id="hint3Btn">🧠 Smart Path</button>
+            <div id="hintCount" style="margin-top: 10px; font-weight: bold;">Hints used: 0/3</div>
+        </div>
+        
+        <div class="puzzle-board" id="puzzleBoard"></div>
+        
+        <div class="message" id="message">🚀  New Game to start </div>
+        
+        <div class="controls">
+            <button class="btn new-game-btn" id="newGameBtn">🎮 New Game</button>
+            <button class="btn" id="solveBtn">⚡ Auto Solve</button>
+        </div>
+        
+        <div style="margin-top: 20px; font-size: 0.95em; opacity: 0.8; line-height: 1.5;">
+            <strong>🎯 Goal:</strong> Arrange 1-8 in order (empty space bottom-right)
+        </div>
+    </div>
+
+    <script>
+        class Number9PuzzleWithHints {
+            constructor() {
+                this.size = 3;
+                this.totalTiles = this.size * this.size - 1;
+                this.board = [];
+                this.emptyIndex = 0;
+                this.moves = 0;
+                this.hintsUsed = 0;
+                this.maxHints = 3;
+                this.hintTiles = [];
+                this.startTime = null;
+                this.timer = null;
+                this.isSolved = false;
+                this.bestMoves = localStorage.getItem('bestMoves9') || Infinity;
+                
+                this.elements = {
+                    board: document.getElementById('puzzleBoard'),
+                    moves: document.getElementById('moves'),
+                    time: document.getElementById('time'),
+                    bestScore: document.getElementById('bestScore'),
+                    progressBar: document.getElementById('progressBar'),
+                    message: document.getElementById('message'),
+                    newGameBtn: document.getElementById('newGameBtn'),
+                    solveBtn: document.getElementById('solveBtn'),
+                    hint1Btn: document.getElementById('hint1Btn'),
+                    hint2Btn: document.getElementById('hint2Btn'),
+                    hint3Btn: document.getElementById('hint3Btn'),
+                    hintCount: document.getElementById('hintCount')
+                };
+                
+                this.initEventListeners();
+                this.newGame();
+            }
+            
+            initEventListeners() {
+                this.elements.newGameBtn.onclick = () => this.newGame();
+                this.elements.solveBtn.onclick = () => this.solvePuzzle();
+                this.elements.hint1Btn.onclick = () => this.showNextMoveHint();
+                this.elements.hint2Btn.onclick = () => this.markCorrectTiles();
+                this.elements.hint3Btn.onclick = () => this.showSmartPath();
+            }
+            
+            newGame() {
+                this.generateSolvablePuzzle();
+                this.renderBoard();
+                this.resetStats();
+                this.isSolved = false;
+                this.hintsUsed = 0;
+                this.clearHints();
+                this.updateHintButtons();
+                this.elements.message.innerHTML = '🧩 Slide tiles to arrange 1-8 in perfect order! Use hints if stuck!';
+                this.elements.message.style.background = 'rgba(255, 255, 255, 0.2)';
+            }
+            
+            generateSolvablePuzzle() {
+                this.board = Array.from({length: 9}, (_, i) => i + 1);
+                this.board[8] = 0;
+                
+                let shuffleMoves = 0;
+                while (shuffleMoves < 150) {
+                    const possibleMoves = this.getPossibleMoves();
+                    if (possibleMoves.length > 0) {
+                        const randomMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+                        this.moveTile(randomMove);
+                        shuffleMoves++;
+                    }
+                }
+                this.emptyIndex = this.board.indexOf(0);
+            }
+            
+            getPossibleMoves() {
+                const moves = [];
+                const row = Math.floor(this.emptyIndex / this.size);
+                const col = this.emptyIndex % this.size;
+                
+                if (row > 0) moves.push(this.emptyIndex - this.size);
+                if (row < this.size - 1) moves.push(this.emptyIndex + this.size);
+                if (col > 0) moves.push(this.emptyIndex - 1);
+                if (col < this.size - 1) moves.push(this.emptyIndex + 1);
+                
+                return moves;
+            }
+            
+            moveTile(tileIndex) {
+                [this.board[this.emptyIndex], this.board[tileIndex]] = 
+                [this.board[tileIndex], this.board[this.emptyIndex]];
+                this.emptyIndex = tileIndex;
+                this.moves++;
+                this.elements.moves.textContent = this.moves;
+            }
+            
+            renderBoard() {
+                this.elements.board.innerHTML = '';
+                this.board.forEach((value, index) => {
+                    const tile = document.createElement('div');
+                    tile.className = `tile ${value === 0 ? 'empty' : ''}`;
+                    
+                    if (value !== 0 && value === index + 1) {
+                        tile.classList.add('correct');
+                    }
+                    
+                    if (this.hintTiles.includes(index)) {
+                        tile.classList.add('hint');
+                    }
+                    
+                    tile.textContent = value === 0 ? '' : value;
+                    tile.onclick = () => this.handleTileClick(index);
+                    this.elements.board.appendChild(tile);
+                });
+                this.updateProgress();
+            }
+            
+            handleTileClick(index) {
+                if (this.isSolved) return;
+                
+                const possibleMoves = this.getPossibleMoves();
+                if (possibleMoves.includes(index)) {
+                    this.clearHints();
+                    const tile = this.elements.board.children[index];
+                    tile.classList.add('moving');
+                    
+                    setTimeout(() => {
+                        this.moveTile(index);
+                        this.renderBoard();
+                        this.checkWin();
+                        tile.classList.remove('moving');
+                    }, 180);
+                }
+            }
+            
+            // HINT 1: Show next best move
+            showNextMoveHint() {
+                if (this.hintsUsed >= this.maxHints) {
+                    this.elements.message.textContent = '❌ No more hints available! (Max 3)';
+                    return;
+                }
+                
+                this.hintsUsed++;
+                const possibleMoves = this.getPossibleMoves();
+                if (possibleMoves.length > 0) {
+                    // Find move that puts tile closest to correct position
+                    let bestMove = possibleMoves[0];
+                    let bestDistance = Infinity;
+                    
+                    possibleMoves.forEach(move => {
+                        const tileValue = this.board[move];
+                        const targetPos = tileValue - 1;
+                        const distance = Math.abs(move - targetPos);
+                        if (distance < bestDistance) {
+                            bestDistance = distance;
+                            bestMove = move;
+                        }
+                    });
+                    
+                    this.hintTiles = [bestMove];
+                    this.renderBoard();
+                    this.elements.message.innerHTML = `
+                        💡 HINT: Click the <strong>${this.board[bestMove]}</strong> tile to move it closer to position!
+                    `;
+                    this.elements.message.style.background = 'rgba(255, 215, 0, 0.3)';
+                }
+                this.updateHintButtons();
+            }
+            
+            // HINT 2: Mark all correct tiles
+            markCorrectTiles() {
+                if (this.hintsUsed >= this.maxHints) {
+                    this.elements.message.textContent = '❌ No more hints available! (Max 3)';
+                    return;
+                }
+                
+                this.hintsUsed++;
+                this.hintTiles = [];
+                for (let i = 0; i < this.totalTiles; i++) {
+                    if (this.board[i] === i + 1) {
+                        this.hintTiles.push(i);
+                    }
+                }
+                this.renderBoard();
+                this.elements.message.innerHTML = `
+                    ✅ <strong>${this.hintTiles.length}</strong> tiles are already correct!<br>
+                    Keep going! 🎯
+                `;
+                this.elements.message.style.background = 'rgba(78, 205, 196, 0.3)';
+                this.updateHintButtons();
+            }
+            
+            // HINT 3: Show complete solving path (2 steps)
+            showSmartPath() {
+                if (this.hintsUsed >= this.maxHints) {
+                    this.elements.message.textContent = '❌ No more hints available! (Max 3)';
+                    return;
+                }
+                
+                this.hintsUsed++;
+                this.hintTiles = this.getPossibleMoves();
+                this.renderBoard();
+                this.elements.message.innerHTML = `
+                    🧠 SMART PATH: Any of these <strong>${this.hintTiles.length}</strong> tiles can move!<br>
+                    Try them all to find the best path! 🔄
+                `;
+                this.elements.message.style.background = 'rgba(147, 51, 234, 0.3)';
+                this.updateHintButtons();
+            }
+            
+            clearHints() {
+                this.hintTiles = [];
+            }
+            
+            updateHintButtons() {
+                this.elements.hintCount.textContent = `Hints used: ${this.hintsUsed}/${this.maxHints}`;
+                const remaining = this.maxHints - this.hintsUsed;
+                if (remaining === 0) {
+                    document.querySelectorAll('.hint-btn').forEach(btn => btn.disabled = true);
+                }
+            }
+            
+            checkWin() {
+                const isWon = this.board.every((value, index) => 
+                    (value === 0 && index === this.totalTiles) || value === index + 1
+                );
+                
+                if (isWon) {
+                    this.isSolved = true;
+                    this.stopTimer();
+                    const timeStr = this.elements.time.textContent;
+                    let message = `
+                        🎉 INCREDIBLE! PUZZLE SOLVED! 🎉<br>
+                        <span style="font-size: 1.4em;">${this.moves} moves</span> | 
+                        <span style="font-size: 1.4em;">${timeStr}</span>
+                    `;
+                    
+                    if (this.moves < this.bestMoves) {
+                        this.bestMoves = this.moves;
+                        localStorage.setItem('bestMoves9', this.bestMoves);
+                        this.elements.bestScore.textContent = this.bestMoves;
+                        message += '<br><span style="font-size: 1.5em; color: #FFD700;">🏆 NEW WORLD RECORD! 🏆</span>';
+                    }
+                    
+                    this.elements.message.innerHTML = message;
+                    this.elements.message.className = 'message win-message';
+                }
+            }
+            
+            updateProgress() {
+                let correctCount = 0;
+                this.board.forEach((value, index) => {
+                    if ((value === 0 && index === this.totalTiles) || value === index + 1) {
+                        correctCount++;
+                    }
+                });
+                const progress = (correctCount / this.board.length) * 100;
+                this.elements.progressBar.style.width = `${progress}%`;
+            }
+            
+            resetStats() {
+                this.moves = 0;
+                this.startTime = Date.now();
+                this.elements.moves.textContent = '0';
+                this.elements.time.textContent = '00:00';
+                this.elements.bestScore.textContent = this.bestMoves === Infinity ? '∞' : this.bestMoves;
+                this.startTimer();
+            }
+            
+            startTimer() {
+                this.timer = setInterval(() => {
+                    const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+                    const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                    const seconds = (elapsed % 60).toString().padStart(2, '0');
+                    this.elements.time.textContent = `${minutes}:${seconds}`;
+                }, 1000);
+            }
+            
+            stopTimer() {
+                if (this.timer) clearInterval(this.timer);
+            }
+            
+            solvePuzzle() {
+                for (let i = 0; i < this.totalTiles; i++) {
+                    this.board[i] = i + 1;
+                }
+                this.board[this.totalTiles] = 0;
+                this.emptyIndex = this.totalTiles;
+                this.renderBoard();
+                this.isSolved = true;
+                this.elements.message.innerHTML = '✨ Puzzle perfectly solved! Try for a new best score! ✨';
+                this.elements.message.className = 'message win-message';
+                this.stopTimer();
+            }
+        }
+        
+        new Number9PuzzleWithHints();
+    </script>
+</body>
+</html>
